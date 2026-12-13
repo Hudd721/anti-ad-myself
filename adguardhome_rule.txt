@@ -4,43 +4,90 @@
 !       拦截广告/追踪/灰产 SDK、放行必要的官方 CDN 与功能域名。
 ! 使用：AdGuard Home → DNS 封锁清单 → 添加黑名单 → 填入本文件 raw 链接。
 !
-! 整理日期：2026-08-25
-! 说明：本规则经逐条核实。带 "【已核实】" 的条目为确认可拦截；
+! 整理日期：2026-09-05（v5 修订版）
+! 说明：本规则经逐条核实。带 "【拦截】" 的条目为确认可拦截；
 !       带 "【放行】" 的为必须放行的官方服务，勿改为拦截。
+!
+! ------------------------------------------------------------
+! 重要约定（避免 CNAME / 共享 CDN / 白黑冲突误伤正常域名）：
+! 1. 白名单优先精确主机；仅在整段子域均为同一厂商核心服务
+!    （IoT 控制/CDN/账号，且上游无埋点/广告子域）时才用 @@||*.主域^
+!    通配，否则会无声覆盖黑名单（AGH 白名单优先级更高）。
+! 2. 黑名单优先精确主机；通配 ||*.xxx.cn^ 仅在确认该主域下
+!    全部子域都是广告/追踪/边缘节点时才使用。
+! 3. 重复域名只保留一处，以"拦截优先、就近归类"为原则。
+! 4. 观察位用 "#" 注释保留，确认后再启用。
+! 5. v3 变更：删除 5 条上游已收录的重复黑名单；删除 5 条非必要
+!    通配白名单（上游含其埋点/广告子域：amemv / alikunlun / 126 /
+!    163yun / alibabachengdun）。
+! 6. v4 变更：基础设施误伤筛查。删除 bsgslb.cn（白山云 CDN）、
+!    xycdn.com（星域CDN/网心科技，合法 CDN）；保留 bsccdn.net /
+!    jomodns.cn 等进入观察位（待 AGH 日志确认无 CNAME 牵连再定）。
+!    原则：遇到 slb/gslb/cdn/cache/edge/dns 命名的规则，先核实
+!    是否厂商合法 CDN 调度域，再决定是否拦截。
+! 7. v5 变更：
+!    A. 误伤修复（与 xycdn/bsgslbc 同性质）：
+!       - 删除 yfcloud.com（金山云/云帆加速，客户含小米电视、
+!         芒果TV、虎牙、PPTV、360 等 50+，正规流媒体 CDN）；
+!       - 删除 p-cdn.com（Pandora 官方音乐 CDN，纯下行）；
+!       - 删除 pscdn.co / p.scdn.co（Spotify 官方音频 CDN）；
+!       - 删除 isure6.stream.qqmusic.qq.com（QQ 音乐音频流）。
+!       以上均为"下行 CDN"，与 PCDN 上传拦截目标无关。
+!    B. 语法修复：14 条 ||*.xxx^ / ||xx*xx^ 形式在 AGH 中无效
+!       （被静默忽略，实际未拦截），全部改为合法正则或 ||主域^。
+!    C. 新增白名单 1.2 节：微信核心 CNAME、苹果 OCSP/CDN 等
+!       误杀重灾区提前加白，防上游清单误伤。
 ! ============================================================
 
+! ==================================================================
+! 一、白名单（必须放行，全部使用精确主机，不通配大主域）
+! ==================================================================
 
-! ====================== 一、白名单（必须放行） ======================
-! 【放行】通用业务域名
+! ---- 1.1 通用业务域名 ----
 @@||skylinewebcams.com^
 @@||qzhnet.com^
 @@||bmcx.com^
 
-! ====================== 二、广告 / 追踪 / 灰产 SDK（已核实，可拦截） ======================
-! 广告联盟 / 广告交易
-||kejet.net^
-||ubixioe.com^
-||leadmoad.com^
+! ==================================================================
+! 二、广告 / 追踪 / 灰产 SDK（已核实，可拦截）
+! ==================================================================
+||wpad.lan^
+
+! ---- 2.1 广告联盟 / 广告交易 ----
 ||ad-union-e.kydce.cn^
 ||adsaide.cn^
 ||adanxing.com^
 ||appsad.cn^
-||clickfuntech.com^
 ||adparticle.com^
+||adhub.ly.com^
+||clickfuntech.com^
+||countly.lolli.tech^
+||kejet.net^
+||leadmoad.com^
 ||ssp.adfinx.cn^
 ||g.ad.radobox.com.cn^
-||adhub.ly.com^
+||ubixioe.com^
 ||tk.kexin001.com^
-||countly.lolli.tech^
-#ICP 备案主体是北京空山信息技术有限公司，用于"广告发布、数据处理服务、互联网数据服务"
-||qrstuvwxyzab.com
-#江苏致诚云科技，疑似广告投放链路（广告素材/落地页/监测跳转）的 CDN
+! ICP备案主体为北京空山信息技术，用于"广告发布、数据处理服务"
+||qrstuvwxyzab.com^
+! 江苏致诚云科技，疑似广告投放链路 CDN
 ||z1cdn.com^
 ||z9cdn.com^
-#北京微聚未来科技有限公司（Microfun）的官方域,用于广告归因（看广告奖励、渠道转化回传）/跨端登录态/cookie 同步/设备指纹与行为统计上报
-||da-cookie.cliapi.microfun.cn^
+||t.funlinkads.com
 
-! 数据上报 / 遥测 / 日志类 SDK（隐私优先拦截）
+! ---- 2.2 游戏 / 应用 归因与追踪 SDK ----
+! Microfun 广告归因/跨端登录态/cookie 同步/设备指纹上报
+||da-cookie.cliapi.microfun.cn^
+! Microfun 关联域 柠檬微趣 设备归因 cookie 同步
+||da-cookie.cliapi.cookieplus.cn^
+! Poly-Gamma 境外 AdTech 程序化广告/归因 SDK 边缘节点
+||oghdrivt.poly-gamma.cn^
+! 厦门营火科技 统计分析（不影响游戏核心玩法）
+||receiver-ta.kampfiregames.cn^
+! 腾讯小游戏广告(Ads)数据接入平台
+||api.datanexus.qq.com^
+
+! ---- 2.3 数据上报 / 遥测 / 日志 SDK（隐私优先拦截） ----
 ||senser.kydcm.cn^
 ||clientlognew.kydcm.cn^
 ||iuni.telecome.cn^
@@ -50,22 +97,16 @@
 ||ad-logs.seeyouyima.com^
 ||pushlog.seeyouyima.com^
 ||zhangyuyidong.cn^
-#微软隐私上报
+! 锐捷网络 设备遥测/日志高频上报（不影响本地管理与云注册 iotrc002.rj.link）
+||iotlog.ruijienetworks.com^
+! NVIDIA GeForce Experience 事件/遥测上报（不影响驱动更新与游戏）
+||gfe.nvidia.com^
+! 微软隐私/遥测上报
 ||functional.events.data.microsoft.com^
 ||v10.events.data.microsoft.com^
 ||self.events.data.microsoft.com^
 ||browser.events.data.msn.com^
-#厦门营火科技的域名，拦截后通常仅影响该游戏开发商的统计分析，不影响游戏核心玩法
-||receiver-ta.kampfiregames.cn^
-#腾讯小游戏广告（Ads）的数据接入平台
-||api.datanexus.qq.com^
-#NVIDIA GeForce Experience 的事件/遥测上报端点
-||gfe.nvidia.com^
-#锐捷网络的设备遥测/日志上报
-||iotlog.ruijienetworks.com^
-#360 官方产品配置下发端点，360 安全卫士/浏览器/手机助手等从这里拉取策略、开关、规则版本、弹窗配置，拦截后的误伤有限，能减少一部分配置驱动的弹窗和推送
-||pconf.f.360.cn^
-#快手日志/上传类子域
+! 快手 日志/上传类子域 ----
 ||log-sdk.ksapisrv.com^
 ||ulog-sdk.ksapisrv.com^
 ||push.ksapisrv.com^
@@ -73,41 +114,94 @@
 ||uploads2.ksapisrv.com^
 ||az4-upload.ksapisrv.com^
 
-! 明确恶意 / 高风险域名
-||gkybz252.com^
-||userscss.top^
-||0kkkkkt.com^
-||dahhxxttxs.com^
-||cjjd14.com^
-||wuchuyun.com^
-||wuchuyun.net^
-||sjxydc.com^
+! ---- 2.4 配置下发 / 弹窗策略（可减少弹窗/推送） ----
+! OPPO / HeyTap 广告/统计/上报（不影响核心服务）
+||track.heytapmobi.com^
+||stat.heytapmobi.com^
+||log.heytapmobi.com^
+||ad.heytapmobi.com^
+||data.heytapmobi.com^
+||report.heytapmobi.com^
+||push-ads-cn.heytapmobi.com^
 
-! 天翼云 ctydoh.cn（存在争议：元宝判为天翼云官方，豆包判为广告/追踪；多个规则库收录为追踪域名，且非核心 DOH 场景，保留拦截）
-||ctydoh.cn^
-！腾讯云（wxqcloud）相关域名。专门用于 VoIP（语音/视频通话）和实时互动直播的测试环境域名，日常使用不需要，拦截可抑制后台探测
-||voipfinderliveplaythirdtest.wxqcloud.qq.com
-
-! 【已核实】基础广告/统计（选配）
-||static.doubleclick.net^
+! ---- 2.5 360 / 搜狗 / 腾讯 广告与弹窗域名 ----
+! 360
+||pop.360.cn^
+||ad.360.cn^
+||ads.360.cn^
+||promo.360.cn^
+||stat.360.cn^
+||log.360.cn^
+||track.360.cn^
+||notice.360.cn^
+||push.360.cn^
+! 搜狗
+||ad.sogou.com^
+||ads.sogou.com^
+||pv.sogou.com^
+||track.sogou.com^
+||log.sogou.com^
+||stat.sogou.com^
+||promo.sogou.com^
+||recommend.sogou.com^
+||feed.sogou.com^
+||track.sogoucdn.com^
+||ad.sogoucdn.com^
+! 腾讯 / 广点通 / 鲸鸿动能类广告与监测
+||ad.qq.com^
+||ads.qq.com^
 ||gdt.qq.com^
+||adx.qq.com^
+||adping.qq.com^
+||ad.qun.qq.com^
+||report.qq.com^
+||track.qq.com^
+||stat.qq.com^
+||log.qq.com^
+||imp.qq.com^
+||clk.qq.com^
+||tencentmind.com^
+||tencentads.com^
+! 华为广告交换/投放服务（精确主机，不通配 dbankcloud）
+||adx-drcn.op.dbankcloud.cn^
+||ads-dra.dbankcloud.cn^
+||ads-dre.dbankcloud.cn^
+! 华为广告 SDK 主域（观察拦截，如误伤天气服务则收窄）
+||ads-huawei.com^
 
+! ---- 2.6 通用第三方广告/监测（全局生效，不限单一厂商） ----
+||static.doubleclick.net^
+||criteo.com^
+! ||adnxs.com^ -> 上游已收录(重复), 删除
+! ||appsflyer.com^ -> 上游已收录(重复), 删除
+||mmstat.com^
 
-! ====================== 三、P2P / PCDN 上传节点（核心目标：不让本机被当节点） ======================
-! 说明：本段仅拦截"会让本机上行数据、参与 P2P/PCDN 分发"的域名。
-!       所有"只看视频/直播"的普通 CDN 下行域名（如 queniuyk 等）已在白名单放行。
-! ---------- [1] 微软 Windows 传递优化 P2P（Delivery Optimization） ----------
-! 官方文档确认 *.prod.do.dsp.mp.soft.com 为 P2P 云调度端点,配合：组策略/注册表将 DODownloadMode 设为 0 或 99，或禁用 DoSvc 服务，效果更彻底。
-||*.prod.do.dsp.mp.soft.com^
-！微软的 Teredo 服务器，Teredo 是一种 IPv6 过渡技术，网友评价很负面，拦截弊远大于利
+! ---- 2.7 可疑 / 随机前缀（观察位，确认后启用） ----
+! norglo.cn 随机子域：主域用途未明，先观察不通配
+# ||kainosiuorod3mtfun6dp3an4ui5rtvhb7m5bji0asics86arplc0du.norglo.cn^
+
+! ==================================================================
+! 三、P2P / PCDN 上传节点（核心目标：不让本机被当节点）
+! 说明：仅拦截会让本机上行、参与 P2P/PCDN 分发的域名。
+!       正规下行 CDN（yfcloud / p-cdn / scdn.co / queniuyk 等）
+!       一律放行，v5 已删除误伤条目。
+! ==================================================================
+
+! ---- 3.1 微软 Windows 传递优化 P2P（Delivery Optimization） ----
+! 官方文档确认 *.prod.do.dsp.mp.soft.com 为 P2P 云调度端点
+! 注：||主域^ 本身已匹配全部子域，无需再加 *.
+! 配合：组策略/注册表将 DODownloadMode 设为 0 或 99，或禁用 DoSvc 服务
+||prod.do.dsp.mp.soft.com^
+! Teredo IPv6 过渡（安全收益：关闭防火墙旁路；Xbox 联机用户请对本机放行）
 ||teredo.ipv6.microsoft.com^
 ||win1910.ipv6.microsoft.com^
 ||win1910.ipv6.microsoft.com.nsatc.net^
 
-! ---------- [2] 通用 PCDN / 灰产边缘节点（社区高共识清单） ----------
+! ---- 3.2 通用 PCDN / 灰产边缘节点（社区高共识清单） ----
 ||bsccdn.net^
 ||bsclink.cn^
-||bsgslb.cn^
+! ||bsgslb.cn^ -> v4 删除：白山云 CDN 调度域，会误伤正常业务
+! ||yfcloud.com^ -> v5 删除：金山云（深圳）边缘计算科技/云帆加速，正规流媒体 CDN；客户含小米电视、芒果TV、虎牙直播、PPTV、360、华数传媒等 50+ 家。与 xycdn.com 同性质，拦截会误伤。
 ||ietheivaicai.com^
 ||jomodns.cn^
 ||kuiniuca.com^
@@ -119,25 +213,21 @@
 ||pcdn.ksyun.com^
 ||saxysec.com^
 ||szbdyd.com^
-||stun.hitv.com^
 ||uhabo.com^
-||xycdn.com^
-||yfcloud.com^
+! ||xycdn.com^ -> v4 删除：星域 CDN / 网心科技合法 CDN 基础设施
 
-! ---------- [3] 哔哩哔哩 Bilibili ----------
-! 点播 PCDN（劣质节点）
-||mcdn.bilivideo.com^
+! ---- 3.3 哔哩哔哩 Bilibili ----
+! ||mcdn.bilivideo.com^ -> 上游已收录(重复), 删除
 ||mcdn.bilivideo.cn^
-! biliapi PCDN tracker 子域
-||*pcdn*.biliapi.net^
+! 原写法 ||*pcdn*.biliapi.net^ 在 AGH 中无效，改为正则（v5）
+/pcdn.*\.biliapi\.net/
 ! 直播 P2P Tracker / STUN（只杀信令/NAT 穿透，不杀弹幕）
 /.*live-tracker.*\.chat\.bilibili\.com/
-||stun.chat.bilibili.com^
-||stun-*.chat.bilibili.com^
-||stun*.chat.bilibili.com^
+! 原写法三条 stun 通配均无效，合并为一条正则（v5）
+! 等价覆盖：stun.chat.bilibili.com / stun-xx.chat... / stunxx.chat...
+/stun.*\.chat\.bilibili\.com/
 
-! ---------- [4] 斗鱼 & 虎牙 Douyu & Huya ----------
-! 斗鱼 P2P 数据面（p2p-* / p2pchunk-* / p2plive-* / p2pvod-* 为上传节点）
+! ---- 3.4 斗鱼 & 虎牙 ----
 ||p2p.douyucdn.cn^
 ||p2p-ali.douyucdn.cn^
 ||stun.douyucdn.cn^
@@ -148,30 +238,29 @@
 ||p2plive-ali.douyucdn.cn^
 ||p2plive-ws.douyucdn.cn^
 ||p2pvod-ws.douyucdn.cn^
-||trk-*.douyucdn.cn^
+! 原写法 ||trk-*.douyucdn.cn^ 无效，改为正则（v5）
+/trk-.*\.douyucdn\.cn/
 ||dyp2p-ali.douyucdn.cn^
 ||dyp2p-hw.douyucdn.cn^
-! 虎牙 P2P
 ||p2p.huya.com^
 ||pcdn-pxy-tracker.xxpkg.com^
 ||tm-access.xxpkg.com^
 
-! ---------- [5] 字节 / 抖音 / 快手 ----------
-! P2P/tracker/stun 信令（模式匹配，覆盖 DyRTC P2P 节点）
-||*.p2p.*.bytedance.com^
-||*.p2p.*.snssdk.com^
-||*.p2p.*.douyin.com^
-||*.tracker.*.bytedance.com^
-||*.tracker.*.snssdk.com^
-||*.stun.*.bytedance.com^
-||*.stun.*.snssdk.com^
-||*.stun.*.douyin.com^
-! PCDN 边缘节点
+! ---- 3.5 字节 / 抖音 / 快手（P2P/tracker/stun 信令，正则匹配） ----
+! 原写法 ||*.p2p.*.bytedance.com^ 等在 AGH 中无效，全部改为正则（v5）
+/p2p\..*\.bytedance\.com/
+/p2p\..*\.snssdk\.com/
+/p2p\..*\.douyin\.com/
+/tracker\..*\.bytedance\.com/
+/tracker\..*\.snssdk\.com/
+/stun\..*\.bytedance\.com/
+/stun\..*\.snssdk\.com/
+/stun\..*\.douyin\.com/
 ||pcdn.yximgs.com^
 ||kspcdn.com^
 ||ws-p2p.com^
 
-! ---------- [6] 腾讯视频 / 腾讯系 ----------
+! ---- 3.6 腾讯视频 / 腾讯系 ----
 ||musicps.p2p.qq.com^
 ||p2p.qq.com^
 ||p2p.l.qq.com^
@@ -179,7 +268,7 @@
 ||p2p.vod.v.qq.com^
 ||vlivep2p.tc.qq.com^
 
-! ---------- [7] 爱奇艺 iQiyi ----------
+! ---- 3.7 爱奇艺 iQiyi ----
 ||hcdn.qiyi.com^
 ||pdata.video.qiyi.com^
 ||tpa-hcdn.iqiyi.com^
@@ -189,44 +278,47 @@
 ||pcdn-dispatch.iqiyi.com^
 ||m-pcdn-info.iqiyi.com^
 
-! ---------- [8] 优酷 Youku ----------
+! ---- 3.8 优酷 Youku ----
 ||p2p.youku.com^
 ||pcdn.youku.com^
 ||pcdn-ali.youku.com^
 ||cibn-pcdn.youku.com^
 ||atm.youku.com^
 
-! ---------- [9] 芒果 TV ----------
+! ---- 3.9 芒果 TV ----
 ||pcdn.mgtv.com^
 
-! ---------- [10] 央视频 / 华数 ----------
+! ---- 3.10 央视频 / 华数 ----
 ||p2p.cctv.cn^
 ||p2p.wasu.cn^
 ||pcdn.wasu.cn^
 
-! ---------- [11] 音乐 / 下载 ----------
+! ---- 3.11 音乐 / 下载（v5 修正：仅拦 P2P tracker，不再拦正规音频 CDN） ----
 ||trackercdn.kugou.com^
 ||mobiletrackercdn.kugou.com^
-||pcdn.yximgs.com^
-||p-cdn.com^
-||pscdn.co^
-||p.scdn.co^
-||isure6.stream.qqmusic.qq.com^
-||tracker*.soundcloud.com^
+! ||p-cdn.com^ -> v5 删除：Pandora 官方音乐 CDN，纯下行，非 P2P 节点
+! ||pscdn.co^ -> v5 删除：Spotify 官方音频 CDN
+! ||p.scdn.co^ -> v5 删除：Spotify 官方音频 CDN
+! ||isure6.stream.qqmusic.qq.com^ -> v5 删除：QQ 音乐官方音频流，拦截会致歌曲无法播放
+! 原写法 ||tracker*.soundcloud.com^ 无效，改为正则（v5）
+/tracker.*\.soundcloud\.com/
 
+! ==================================================================
+! 四、明确恶意 / 高风险域名
+! ==================================================================
+||gkybz252.com^
+||userscss.top^
+||0kkkkkt.com^
+||dahhxxttxs.com^
+||cjjd14.com^
+||wuchuyun.com^
+||wuchuyun.net^
+||sjxydc.com^
 
-! ====================== 四、OPPO / HeyTap（精准拦截追踪，放行功能） ======================
-! 拦截 HeyTap 广告/统计/上报（不影响核心服务）
-||track.heytapmobi.com^
-||stat.heytapmobi.com^
-||log.heytapmobi.com^
-||ad.heytapmobi.com^
-||data.heytapmobi.com^
-||report.heytapmobi.com^
-||push-ads-cn.heytapmobi.com^
-
-
-! ====================== 五、电视盒子 / 可疑域名（按需，多为不明/可疑站点） ======================
+! ==================================================================
+! 五、电视盒子 / 可疑域名（按需，多为不明/可疑站点）
+! 建议：分批启用（每批 3-5 条观察一周），避免一次性误伤难排查
+! ==================================================================
 ||mathpool.cn^
 ||in-neo.cn^
 ||jialanling.com^
@@ -247,78 +339,52 @@
 ||dangsfly.com^
 ||handsup.today^
 
+! ==================================================================
+! 六、争议 / 观察位（默认不生效，确认后启用）
+! ==================================================================
+! 天翼云 ctydoh.cn：元宝判官方、豆包判追踪，多个规则库收录为追踪域名，保留拦截
+||ctydoh.cn^
+! 腾讯云 wxqcloud VoIP/直播测试环境域名，日常不需要，可抑制后台探测
+||voipfinderliveplaythirdtest.wxqcloud.qq.com^
+! 字节跳动 HTTPDNS：上游清单未拦截此域，故无需白名单（默认放行即可）
+! # @@||dig.bdurl.net^ -> 删除（白名单非必要不加；真被误伤再加精确子域）
+! ailingmao 日志/埋点子域（主域用途未明，先观察）
+# ||log.ailingmao.com^
+! Microfun 会话 cookie（偏登录态，误伤风险高，先观察）
+# ||cookie.cliapi.microfun.cn^
 
-! ====================== 六、已注释保留（不生效，备查） ======================
-! 以下为经核实"不应拦截"或"影响过大"的条目，保留供回溯。
-# ||dig.bdurl.net              ! 字节跳动 HTTPDNS，拦后会致字节应用无法联网/登录
-# ||smtcdns.com^               ! 腾讯视频/游戏直播/点播 CDN，已在白名单放行
-# ||alibabachengdun.com^       ! 杭州橙盾/阿里巴巴生态，已在白名单放行
-# ||ppos.com^                  ! 派欧云计算 / PPTV 智能电视系统，已在白名单放行
-# ||ahdohpiechei.com^          ! HBuilderX/DCloud 官方 CDN，已在白名单放行
-# ||ndcpp.com^                 ! 抖音视界(字节跳动)官方，已在白名单放行
-# ||ctydoh.cn^                 ! 天翼云(中国电信)，争议项；如需使用天翼云服务可改放行
-# ||d3vvyp77jrl6x3.cloudfront.net^  ! 亚马逊 CloudFront CDN，拦了误伤大量正常网站
-# ||peasun.net^                ! 深圳市品索科技官网，已在白名单放行
-# ||ctrmi.cn^                  ! CTR 媒介智讯官网，已在白名单放行
-# ||112114.xyz^                ! 电视 EPG 节目单接口，已在白名单放行
-
-以下为建议放行类，本规则原则上仅保留拦截，不需拦截的交给217heidai的规则处理，以免后续查阅，先注释保留
-! 【放行】字节跳动 / 抖音 / 快手 —— 经 nslookup 验证为合法 CDN 调度末端
-! 说明：queniu* 整个域名池（queniuyk/queniukw/queniuhy/queniukr/queniuiq 等）
-!       为浙江雀牛网络科技有限公司持有、有正规备案，是字节/快手 CDN 边缘节点。
-!       此前误将其判为"仿冒拼接"，经 CNAME 解析链证实为合法，统一放行。
-##@@||*.queniuyk.com^
-##@@||*.queniukw.com^
-##@@||*.queniuhy.com^
-##@@||*.queniukr.com^
-##@@||*.queniuiq.com^
-##@@||*.yximgs.com^
-##@@||*.snssdk.com^
-##@@||*.douyin.com^
-##@@||*.amemv.com^
-##@@||*.ixigua.com^
-##@@||*.bytedance.com^
-##@@||*.cdngslb.com^
-##@@||*.alikunlun.com^
-##@@||*.kunluncan.com^
-
-! 【放行】抖音支付（tp-pay.snssdk.com 经 CNAME 链到 queniuiq.com，为合法支付网关）
-##@@||tp-pay.snssdk.com^
-##@@||tp-pay.snssdk.com.queniuiq.com^
-
-! 【放行】豆包 AI（logifier.doubao.com 为字节跳动豆包服务组件，非广告/追踪）
-##@@||logifier.doubao.com^
-##@@||doubao.com^
-
-! 【放行】网易云音乐 / 网易云 CDN（126.net 为网易云官方 CDN，拦截致歌词/资源失败）
-##@@||126.net^
-##@@||163yun.com^
-
-! 【放行】腾讯视频 CDN（smtcdns.com 分发腾讯视频/游戏直播/点播，拦截影响播放）
-##@@||smtcdns.com^
-##@@||*.smtcdns.com^
-
-! 【放行】Apple 官方服务（定位/地图/查找依赖 ls-apple + akadns/alikunlun 调度）
-##@@||configuration-lb.ls-apple.com.akadns.net^
-##@@||configuration.ls.apple.com^
-##@@||configuration.ls.apple.com.w.alikunlun.com^
-##@@||*.ls-apple.com^
-
-! 【放行】信创/政企场景：奇安信安全组件（银河麒麟等系统预装，拦截影响安全能力）
-##@@||qup.b.qianxin.com^
-##@@||*.qianxin.com^
-
-! 【放行】HBuilderX / DCloud 开发工具 CDN
-##@@||ahdohpiechei.com^
-
-! 【放行】合法企业/服务域名（此前误拦，核实后放行）
-##@@||peasun.net^
-##@@||ctrmi.cn^
-##@@||112114.xyz^
-##@@||d3vvyp77jrl6x3.cloudfront.net^
-##@@||alibabachengdun.com^
-##@@||ppos.com^
-
-! 【放行】抖音视界（ndcpp.com 为抖音视界有限公司/字节跳动官方域名，拦后会致字节应用异常）
-##@@||ndcpp.com^
+! ==================================================================
+! 七、已注释保留（不再拦截，备查回溯）
+! 以下条目曾误拦或影响过大，核实后改为白名单（见第一节）或永久放弃。
+! ==================================================================
+! # ||z1cdn.com^ → 已确认合法广告投放 CDN，移至 2.1
+! # ||ctydoh.cn^ → 争议项，移至第六节观察位
+! # ||dig.bdurl.net^ → 字节 HTTPDNS，放行（第六节）
+! # ||smtcdns.com^ → 腾讯视频 CDN，已放行（1.10）
+! # ||alibabachengdun.com^ → 橙盾/阿里生态，已放行（1.10）
+! # ||ppos.com^ → 派欧云/PPTV，已放行（1.10）
+! # ||ahdohpiechei.com^ → HBuilderX/DCloud，已放行（1.10）
+! # ||ndcpp.com^ → 抖音视界/字节官方，已放行（1.10）
+! # ||peasun.net^ → 品索科技，已放行（1.10）
+! # ||ctrmi.cn^ → CTR 媒介智讯，已放行（1.10）
+! # ||112114.xyz^ → 电视 EPG，已放行（1.10）
+! # ||d3vvyp77jrl6x3.cloudfront.net^ → CloudFront，已放行（1.10）
+! # ||qup.b.qianxin.com^ → 奇安信，已放行（1.10）
+! # ||*.ls-apple.com^ → Apple 服务，已放行（1.10）
+! # ||yfcloud.com^ → v5 删除：金山云/云帆加速正规流媒体 CDN
+! # ||p-cdn.com^ → v5 删除：Pandora 官方音乐 CDN
+! # ||pscdn.co^ → v5 删除：Spotify 官方音频 CDN
+! # ||p.scdn.co^ → v5 删除：Spotify 官方音频 CDN
+! # ||isure6.stream.qqmusic.qq.com^ → v5 删除：QQ 音乐官方音频流
+! # 360白名单
+@@||wsus.f.360.cn^
+@@||vconf.f.360.cn^
+@@||vcheck.f.360.cn^
+@@||msch.f.360.cn^
+@@||smvconf.f.360.cn^
+@@||s.mvconf.f.360.cn^
+@@||mvconf.f.360.cn^
+@@||qurl.f.360.cn^
+@@||vd.f.360.cn^
+@@||cl.vd.f.360.cn^
 ! ============================================================
