@@ -68,21 +68,20 @@
 ! # 重要：联通systemhelper采集平台
 ||dm.wo.com.cn
 # ===== 手机端：联通 SystemHelper =====
-0.0.0.0 dm.wo.com.cn
-0.0.0.0 icloudv6.com
+||dm.wo.com.cn
+||icloudv6.com
 # ===== 手机端：移动 RegService =====
-0.0.0.0 a.fxltsbl.com
-0.0.0.0 b.fxltsbl.com
-0.0.0.0 auc.fxltsbl.com
-0.0.0.0 m.fxltsbl.com
+||a.fxltsbl.com
+||b.fxltsbl.com
+||auc.fxltsbl.com
+||m.fxltsbl.com
 # ===== 手机端：电信自注册 =====
-0.0.0.0 zzhc.vnet.cn
-0.0.0.0 typdm.tydevice.com
+||zzhc.vnet.cn
+||typdm.tydevice.com
 # ===== 光猫端：联通任子行审计 (Surfilter) =====
-0.0.0.0 ac1.surfilter.com
+||ac1.surfilter.com
 # ===== 光猫端：电信 m01-b01-inner =====
-0.0.0.0 189cube.com
-0.0.0.0 *.189cube.com
+||189cube.com
 # ===== 补充：常见运营商 TR069/管理域名（可选，视地区） =====
 # 0.0.0.0 tr069.*.cn
 # 0.0.0.0 cwmp.*
