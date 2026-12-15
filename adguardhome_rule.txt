@@ -67,10 +67,30 @@
 ||wpad.lan^
 ! # 重要：联通systemhelper采集平台
 ||dm.wo.com.cn
-! 拦截 starrydyn.com 及其所有子域（包括 douyin.starrydyn.com）域名 starrydyn.com 的注册信息与字节跳动（抖音母公司）无关，很可能是用于非官方、第三方或灰产服务，使用它可能存在账号安全、隐私泄露或违反抖音用户协议的风险
-||starrydyn.com^
+# ===== 手机端：联通 SystemHelper =====
+0.0.0.0 dm.wo.com.cn
+0.0.0.0 icloudv6.com
+# ===== 手机端：移动 RegService =====
+0.0.0.0 a.fxltsbl.com
+0.0.0.0 b.fxltsbl.com
+0.0.0.0 auc.fxltsbl.com
+0.0.0.0 m.fxltsbl.com
+# ===== 手机端：电信自注册 =====
+0.0.0.0 zzhc.vnet.cn
+0.0.0.0 typdm.tydevice.com
+# ===== 光猫端：联通任子行审计 (Surfilter) =====
+0.0.0.0 ac1.surfilter.com
+# ===== 光猫端：电信 m01-b01-inner =====
+0.0.0.0 189cube.com
+0.0.0.0 *.189cube.com
+# ===== 补充：常见运营商 TR069/管理域名（可选，视地区） =====
+# 0.0.0.0 tr069.*.cn
+# 0.0.0.0 cwmp.*
+
 
 ! ---- 2.1 广告联盟 / 广告交易 ----
+! 拦截 starrydyn.com 及其所有子域（包括 douyin.starrydyn.com）域名 starrydyn.com 的注册信息与字节跳动（抖音母公司）无关，很可能是用于非官方、第三方或灰产服务，使用它可能存在账号安全、隐私泄露或违反抖音用户协议的风险
+||starrydyn.com^
 ||ad-union-e.kydce.cn^
 ||adsaide.cn^
 ||adanxing.com^
